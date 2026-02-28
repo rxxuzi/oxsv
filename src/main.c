@@ -17,6 +17,10 @@ static struct {
 	{"index",	oxsv_index},
 	{"stats",	oxsv_stats},
 	{"frequency",	oxsv_frequency},
+	{"freq",	oxsv_frequency},
+	{"sort",	oxsv_sort},
+	{"fmt",		oxsv_fmt},
+	{"cat",		oxsv_cat},
 	{NULL, NULL}
 };
 
@@ -37,7 +41,11 @@ static int usage(void)
 		"  slice      Extract row range\n"
 		"  index      Build row offset index\n"
 		"  stats      Column statistics\n"
-		"  frequency  Value frequency counts\n"
+		"  frequency  Value frequency counts (alias: freq)\n"
+		"  sort       Sort rows by column\n"
+		"  fmt        Reformat delimiter\n"
+		"  cat        Concatenate CSV files\n"
+		"  help       Show this help message\n"
 		"\n"
 		"Global flags:\n"
 		"  -d CHAR    Field delimiter (default: ,)\n"
@@ -56,7 +64,8 @@ int main(int argc, char **argv)
 		return 0;
 	}
 
-	if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)
+	if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 ||
+	    strcmp(argv[1], "help") == 0)
 		return usage();
 
 	for (int i = 0; cmds[i].name; i++) {

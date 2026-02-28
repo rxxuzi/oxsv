@@ -12,6 +12,9 @@ int oxsv_slice(int argc, char **argv);
 int oxsv_index(int argc, char **argv);
 int oxsv_stats(int argc, char **argv);
 int oxsv_frequency(int argc, char **argv);
+int oxsv_sort(int argc, char **argv);
+int oxsv_fmt(int argc, char **argv);
+int oxsv_cat(int argc, char **argv);
 
 const char *oxsv_version(void);
 
