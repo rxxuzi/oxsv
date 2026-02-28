@@ -15,6 +15,8 @@ static struct {
 	{"search",	oxsv_search},
 	{"slice",	oxsv_slice},
 	{"index",	oxsv_index},
+	{"stats",	oxsv_stats},
+	{"frequency",	oxsv_frequency},
 	{NULL, NULL}
 };
 
@@ -34,6 +36,8 @@ static int usage(void)
 		"  search     Filter rows by pattern match\n"
 		"  slice      Extract row range\n"
 		"  index      Build row offset index\n"
+		"  stats      Column statistics\n"
+		"  frequency  Value frequency counts\n"
 		"\n"
 		"Global flags:\n"
 		"  -d CHAR    Field delimiter (default: ,)\n"

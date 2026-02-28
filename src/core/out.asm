@@ -128,4 +128,16 @@ out_write_u64:
 	leave
 	ret
 
+; void out_write_i64(int64_t value) -- write signed decimal to output
+global out_write_i64
+out_write_i64:
+	test	rdi, rdi
+	jns	out_write_u64
+	push	rdi
+	mov	dil, '-'
+	call	out_putc
+	pop	rdi
+	neg	rdi
+	jmp	out_write_u64
+
 section .note.GNU-stack noalloc noexec nowrite progbits
