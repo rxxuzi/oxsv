@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -115,10 +116,19 @@ oxsv_tail:
 	mov	r12, rax		; offset of first newline
 	inc	r12			; header_end = past newline
 
-	; output header line
+	; output header line (unless -n)
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.skip_header
 	mov	rdi, [rel file_addr]
 	mov	rsi, r12
 	call	out_write
+.skip_header:
+
+	; when -n, data starts at byte 0; otherwise past header
+	cmp	byte [rel oxsv_no_headers], 0
+	je	.data_start_ok
+	xor	r12d, r12d		; data starts at 0
+.data_start_ok:
 
 	; backward scan from EOF to find start of last N rows
 	mov	rbx, [rel file_size]

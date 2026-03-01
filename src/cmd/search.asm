@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -204,11 +205,14 @@ oxsv_search:
 	je	.usage
 	mov	r14d, eax		; target column index
 
-	; output header line
+	; output header line (unless -n)
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.skip_header
 	mov	rdi, [rel file_addr]
 	mov	rsi, r12
 	inc	rsi			; include newline
 	call	out_write
+.skip_header:
 
 	; iterate data rows
 	mov	r15, r12

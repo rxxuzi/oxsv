@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_count_byte
@@ -36,7 +37,6 @@ oxsv_count:
 
 	mov	r12d, edi		; argc
 	mov	r13, rsi		; argv
-	xor	r14d, r14d		; no_headers flag
 
 	call	oxsv_init
 
@@ -53,7 +53,8 @@ oxsv_count:
 	jne	.next_arg
 	cmp	byte [rdi+2], 0
 	jne	.next_arg
-	mov	r14d, 1
+	; local -n sets global no_headers
+	mov	byte [rel oxsv_no_headers], 1
 	jmp	.next_arg
 .got_file:
 	mov	ebx, ecx
@@ -100,9 +101,9 @@ oxsv_count:
 	je	.no_adjust
 	inc	rbx
 .no_adjust:
-	; subtract header row unless -n
-	test	r14d, r14d
-	jnz	.output
+	; subtract header row unless no_headers
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.output
 	test	rbx, rbx
 	jz	.output
 	dec	rbx

@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte

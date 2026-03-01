@@ -74,9 +74,11 @@ test: all
 	echo "$$passed passed, $$failed failed"; \
 	[ $$failed -eq 0 ]
 
+test-compat: all
+	@bash test/test_xsv_compat.sh
+
 bench: all
-	@echo "=== Benchmark ==="
-	@echo "TODO: benchmark suite"
+	@bash test/bench.sh
 
 size: all
 	@echo "=== Binary size ==="
@@ -93,4 +95,4 @@ clean:
 	@echo "  CLEAN"
 	@rm -rf $(OUT_DIR)
 
-.PHONY: all debug release test bench size install clean
+.PHONY: all debug release test test-compat bench size install clean

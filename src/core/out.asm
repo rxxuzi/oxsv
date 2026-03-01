@@ -2,6 +2,8 @@
 
 %include "platform.inc"
 
+extern oxsv_out_fd
+
 section .bss
 
 align 16
@@ -23,7 +25,7 @@ out_flush:
 	test	rdx, rdx
 	jz	.done
 	mov	rax, SYS_WRITE		; 1
-	mov	edi, STDOUT
+	mov	edi, [rel oxsv_out_fd]
 	lea	rsi, [rel out_buf]
 	syscall
 	mov	qword [rel out_pos], 0

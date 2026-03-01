@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -205,9 +206,14 @@ oxsv_stats:
 	jmp	.init
 
 .scan:
-	; r14 = current file position (after header)
+	; r14 = current file position (after header, or 0 if -n)
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.scan_from_zero
 	mov	r14, [rbp-16]
 	inc	r14
+	jmp	.row_loop
+.scan_from_zero:
+	xor	r14d, r14d
 
 .row_loop:
 	cmp	r14, [rel file_size]
@@ -343,7 +349,9 @@ oxsv_stats:
 	cmp	ecx, r13d
 	jge	.flush
 
-	; field name from header
+	; field name: from header, or numeric index if -n
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.out_num_name
 	mov	rdi, [rel file_addr]
 	mov	rsi, [rbp-16]
 	mov	rdi, [rel file_addr]
@@ -358,6 +366,13 @@ oxsv_stats:
 	mov	rsi, rdx
 	call	out_write
 	pop	rcx
+	jmp	.out_type
+.out_num_name:
+	push	rcx
+	lea	edi, [ecx + 1]		; 1-based index
+	call	out_write_u64
+	pop	rcx
+.out_type:
 
 	sub	ecx, [rbp-8]
 	imul	ecx, ACCUM_SIZE

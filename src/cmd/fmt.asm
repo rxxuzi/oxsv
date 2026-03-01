@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_delimiter
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -112,7 +113,7 @@ oxsv_fmt:
 	mov	rdi, [rel file_addr]
 	add	rdi, rbx
 	mov	rsi, rcx
-	mov	dl, COMMA
+	movzx	edx, byte [rel oxsv_delimiter]
 	call	scan_find_byte
 	pop	rbx
 	mov	r15, rax

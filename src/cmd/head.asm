@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -111,11 +112,14 @@ oxsv_head:
 
 	call	out_init
 
-	; output header line + N data rows = N+1 newlines worth
+	; output header line + N data rows = N+1 newlines worth (or N if -n)
 	mov	rdi, [rel file_addr]
 	mov	rsi, [rel file_size]
 	xor	ebx, ebx		; pos = 0
-	lea	r12d, [r14d + 1]	; lines to output = N + 1 (header + N data)
+	mov	r12d, r14d		; lines to output = N
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.line_loop
+	inc	r12d			; +1 for header
 
 .line_loop:
 	test	r12d, r12d

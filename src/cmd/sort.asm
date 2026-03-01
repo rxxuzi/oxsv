@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -277,6 +278,8 @@ oxsv_sort:
 	call	sort_rows
 
 .output_hdr:
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.skip_hdr
 	mov	rdi, [rel file_addr]
 	mov	rsi, [rbp-40]
 	cmp	rsi, [rel file_size]
@@ -284,6 +287,7 @@ oxsv_sort:
 	inc	rsi
 .hdr_eof:
 	call	out_write
+.skip_hdr:
 
 	test	r13, r13
 	jz	.flush

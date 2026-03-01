@@ -3,6 +3,8 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_delimiter
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -170,16 +172,25 @@ oxsv_select:
 	mov	[rbp - 8], ecx		; save num_cols
 	mov	r13d, ecx
 
-	; output selected header fields
+	; output selected header fields (unless -n)
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.skip_header
 	mov	rdi, [rel file_addr]
 	mov	rsi, rbx		; header line len (no CR)
 	call	.output_selected_fields
 	mov	dil, NEWLINE
 	call	out_putc
 
+.skip_header:
 	; iterate data rows
+	; when -n, data starts at byte 0; otherwise past header
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.data_from_zero
 	mov	r15, r12
 	inc	r15			; data start = past first \n
+	jmp	.row_loop
+.data_from_zero:
+	xor	r15d, r15d
 .row_loop:
 	cmp	r15, [rel file_size]
 	jge	.flush
@@ -247,11 +258,11 @@ oxsv_select:
 	cmp	ebx, r13d
 	jge	.osf_done
 
-	; output comma separator
+	; output delimiter separator
 	test	ebx, ebx
 	jz	.osf_get
 	push	rbx
-	mov	dil, COMMA
+	movzx	edi, byte [rel oxsv_delimiter]
 	call	out_putc
 	pop	rbx
 

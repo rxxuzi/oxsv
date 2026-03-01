@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -62,6 +63,9 @@ oxsv_cat:
 
 	test	r14d, r14d
 	jz	.output_all
+	; with -n, output all for every file
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.output_all
 
 	; subsequent files: skip header
 	mov	rdi, [rel file_addr]

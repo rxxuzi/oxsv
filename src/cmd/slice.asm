@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -130,7 +131,7 @@ oxsv_slice:
 
 	call	out_init
 
-	; output header line first
+	; find header end
 	mov	rdi, [rel file_addr]
 	mov	rsi, [rel file_size]
 	mov	dl, NEWLINE
@@ -138,9 +139,17 @@ oxsv_slice:
 	mov	r12, rax		; header line length
 	inc	r12			; include newline
 
+	; output header line (unless -n)
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.skip_header
 	mov	rdi, [rel file_addr]
 	mov	rsi, r12
 	call	out_write
+	jmp	.try_index
+.skip_header:
+	; when -n, data starts at byte 0
+	xor	r12d, r12d
+.try_index:
 
 	; try to load index
 	; build .idx path

@@ -3,6 +3,7 @@
 %include "platform.inc"
 
 extern oxsv_init
+extern oxsv_no_headers
 extern mmap_open
 extern mmap_close
 extern scan_find_byte
@@ -91,8 +92,11 @@ oxsv_index:
 	je	.no_adj
 	inc	r12
 .no_adj:
-	; data rows = total lines - 1 (header)
+	; data rows = total lines - 1 (header), unless -n
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.no_hdr_dec
 	dec	r12			; row_count
+.no_hdr_dec:
 	test	r12, r12
 	jz	.done			; no data rows
 
@@ -110,13 +114,19 @@ oxsv_index:
 	js	.err_alloc
 	mov	r13, rax		; offsets buffer
 
-	; find header end
+	; find data start: skip header unless -n
+	cmp	byte [rel oxsv_no_headers], 0
+	jne	.idx_from_zero
 	mov	rdi, [rel file_addr]
 	mov	rsi, [rel file_size]
 	mov	dl, NEWLINE
 	call	scan_find_byte
 	inc	rax			; data start
 	mov	rbx, rax		; current pos
+	jmp	.idx_record
+.idx_from_zero:
+	xor	ebx, ebx
+.idx_record:
 
 	; record offsets using scan_find_byte loop
 	xor	ecx, ecx		; offset index
