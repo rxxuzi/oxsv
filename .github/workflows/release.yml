@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y nasm
+
+      - name: Build
+        run: make release
+
+      - name: Test
+        run: make test
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp out/oxsv dist/oxsv-linux-amd64
+          sha256sum dist/oxsv-linux-amd64 > dist/SHA256SUMS
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/oxsv-linux-amd64
+            dist/SHA256SUMS
