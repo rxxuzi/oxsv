@@ -4,7 +4,7 @@
 %define PLATFORM_INC
 
 ; --- Version ---
-%define OXSV_VERSION "0.1.0"
+%define OXSV_VERSION "1.0.0"
 
 ; --- System V AMD64 ABI ---
 %define ARG1 rdi

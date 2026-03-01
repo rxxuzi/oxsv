@@ -1,5 +1,5 @@
-VERSION_MAJOR = 0
-VERSION_MINOR = 1
+VERSION_MAJOR = 1
+VERSION_MINOR = 0
 VERSION_PATCH = 0
 VERSION       = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
 
@@ -77,7 +77,15 @@ test: all
 test-compat: all
 	@bash test/test_xsv_compat.sh
 
+BENCH_OBJ = $(filter-out $(OBJ_DIR)/main.o, $(OBJ))
+
 bench: all
+	@echo "  CC    test/bench.c"
+	@$(CC) -O2 -Wall -I./include -o test/bench test/bench.c $(BENCH_OBJ)
+	@echo ""
+	@./test/bench
+
+bench-xsv: all
 	@bash test/bench.sh
 
 size: all
@@ -95,4 +103,4 @@ clean:
 	@echo "  CLEAN"
 	@rm -rf $(OUT_DIR)
 
-.PHONY: all debug release test test-compat bench size install clean
+.PHONY: all debug release test test-compat bench bench-xsv size install clean

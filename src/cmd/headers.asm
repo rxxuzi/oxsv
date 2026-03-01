@@ -4,7 +4,7 @@
 
 extern oxsv_init
 extern oxsv_delimiter
-extern mmap_open
+extern mmap_open_lazy
 extern mmap_close
 extern scan_find_byte
 extern out_init
@@ -57,7 +57,7 @@ oxsv_headers:
 .got_file:
 	lea	rsi, [rel file_addr]
 	lea	rdx, [rel file_size]
-	call	mmap_open
+	call	mmap_open_lazy
 	test	eax, eax
 	js	.err_open
 

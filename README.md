@@ -12,16 +12,41 @@ Drop-in replacement for [xsv](https://github.com/BurntSushi/xsv). Zero dependenc
 
 Your 8GB CSV crashed VSCode. Excel can't open it. pandas ate 16GB of RAM and died.
 
-oxsv processes it in 0.3 seconds using 4MB of memory.
+oxsv processes it in 0.2 seconds.
 
-## Benchmark (8GB CSV, ~100M rows)
+## Benchmark
 
-| Tool       | count  | search  | Binary size |
-|:-----------|:-------|:--------|:------------|
-| pandas     | ~60s   | ~60s    | ~30MB+deps  |
-| awk        | ~30s   | ~45s    | ~600KB      |
-| xsv (Rust) | ~3s    | ~8s     | 5.9MB       |
-| **oxsv**   | **0.3s** | **2.8s** | **52KB** |
+**1GB CSV, 6.27M rows, 18 columns** (WSL2, DDR4-3200)
+
+| Command   | oxsv     | xsv (Rust) | Speedup |
+|:----------|:---------|:-----------|:--------|
+| count     | 0.17s    | 13.14s     | 76x     |
+| headers   | 0.002s   | 0.044s     | 22x     |
+| head      | 0.002s   | 0.023s     | 12x     |
+| select    | 0.82s    | 19.27s     | 24x     |
+| search    | 1.31s    | 25.63s     | 20x     |
+| frequency | 1.14s    | 29.17s     | 26x     |
+| index     | 1.11s    | 14.22s     | 13x     |
+| stats     | 12.97s   | 74.25s     | 5.7x    |
+| sort      | 2.15s    | 47.58s     | 22x     |
+| fmt       | 2.43s    | 37.26s     | 15x     |
+
+**SIMD microbenchmark** (ASM vs naive C, 16MB buffer)
+
+| Function        | ASM        | C          | Speedup |
+|:----------------|:-----------|:-----------|:--------|
+| count_byte      | 8.9 GB/s   | 3.3 GB/s   | 2.7x    |
+| find_byte       | 11.3 GB/s  | 2.3 GB/s   | 5.0x    |
+| find_byte early | 8 ns       | 88 ns      | 10.8x   |
+
+**Binary size**
+
+| Binary       | Size   |
+|:-------------|:-------|
+| oxsv         | 27 KB  |
+| xsv (Rust)   | 4.8 MB |
+
+178x smaller. oxsv is smaller than most favicons.
 
 ## Install
 
@@ -75,7 +100,7 @@ cmd/*.asm       one file per subcommand
 core/*.asm      SIMD scanner, CSV parser, buffered I/O, syscall wrappers
 ```
 
-Binary is ~52KB. That's smaller than this README.
+Binary is 27KB stripped. That's smaller than most favicons.
 
 ## Flags
 

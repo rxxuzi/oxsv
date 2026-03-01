@@ -56,7 +56,7 @@ static int usage(void)
 		"  -o FILE      Output to file instead of stdout\n"
 		"  --no-mmap    Use streaming read (for pipes/stdin)\n"
 		"  -h           Show help\n"
-		"  -V           Show version\n");
+		"  -v           Show version\n");
 	return 1;
 }
 
@@ -98,8 +98,13 @@ int main(int argc, char **argv)
 
 	/* check --version / --help before anything else */
 	for (int i = 1; i < argc; i++) {
-		if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-V") == 0) {
-			puts(oxsv_version());
+		if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
+			printf("%s\n"
+			       "Copyright (C) 2026 rxxuzi.\n"
+			       "License MIT: <https://opensource.org/licenses/MIT>\n"
+			       "This is free software: you are free to change and redistribute it.\n"
+			       "There is NO WARRANTY, to the extent permitted by law.\n",
+			       oxsv_version());
 			return 0;
 		}
 		if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0 ||

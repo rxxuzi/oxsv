@@ -102,6 +102,86 @@ mmap_open:
 	pop	rbx
 	ret				; rax < 0
 
+; int mmap_open_lazy(const char *path, void **addr_out, size_t *size_out)
+; Like mmap_open but without MAP_POPULATE/madvise — for partial-read commands
+global mmap_open_lazy
+mmap_open_lazy:
+	push	rbx
+	push	r12
+	push	r13
+	mov	r12, rsi
+	mov	r13, rdx
+
+	mov	rax, SYS_OPEN		; 2
+	xor	esi, esi
+	xor	edx, edx
+	syscall
+	test	eax, eax
+	js	.err
+	mov	ebx, eax
+
+	mov	rax, SYS_FSTAT		; 5
+	mov	edi, ebx
+	lea	rsi, [rel stat_buf]
+	syscall
+	test	eax, eax
+	js	.err_close
+
+	mov	rcx, [rel stat_buf + STAT_ST_SIZE]
+	mov	[r13], rcx
+
+	test	rcx, rcx
+	jz	.empty
+
+	; mmap without MAP_POPULATE — pages fault on access
+	mov	rax, SYS_MMAP		; 9
+	xor	edi, edi
+	mov	rsi, rcx
+	mov	edx, PROT_READ
+	mov	r10d, MAP_PRIVATE
+	mov	r8d, ebx
+	xor	r9d, r9d
+	syscall
+	test	rax, rax
+	js	.err_close
+
+	mov	[r12], rax
+
+	push	rax
+	mov	rax, SYS_CLOSE		; 3
+	mov	edi, ebx
+	syscall
+	pop	rax
+
+	xor	eax, eax
+	pop	r13
+	pop	r12
+	pop	rbx
+	ret
+
+.empty:
+	mov	qword [r12], 0
+	mov	rax, SYS_CLOSE		; 3
+	mov	edi, ebx
+	syscall
+	xor	eax, eax
+	pop	r13
+	pop	r12
+	pop	rbx
+	ret
+
+.err_close:
+	push	rax
+	mov	rax, SYS_CLOSE		; 3
+	mov	edi, ebx
+	syscall
+	pop	rax
+.err:
+	pop	r13
+	pop	r12
+	pop	rbx
+	ret
+
 ; void mmap_close(void *addr, size_t size)
 global mmap_close
 mmap_close:
